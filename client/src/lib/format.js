@@ -12,5 +12,5 @@ export function kmLabel(km) {
 }
 
 // Keys used by Confidence badges and queue status chips.
-export const STATUS_CLASS = { short: 'status-short', moderate: 'status-moderate', long: 'status-long', unknown: 'status-unknown' };
+export const STATUS_CLASS = { no_queue: 'status-short', short: 'status-short', moderate: 'status-moderate', long: 'status-long', unknown: 'status-unknown' };
 export const CONFIDENCE_CLASS = { low: 'conf-low', medium: 'conf-medium', high: 'conf-high' };

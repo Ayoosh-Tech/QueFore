@@ -2,16 +2,19 @@
 // Pure functions only (no database access) so the logic is easy to test and explain.
 // See docs/TRUST_MODEL.md for the plain-language version shown to users.
 
-export const LEVELS = ['short', 'moderate', 'long'];
+
+export const LEVELS = ['no_queue', 'short', 'moderate', 'long'];
 export const FRESH_WINDOW_MIN = 360;   // reports older than 6 hours expire completely
 export const HALF_LIFE_MIN = 90;       // a report loses half its influence every 90 minutes
 export const ANON_WEIGHT = 0.5;        // anonymous reports count for half as much as registered ones
 export const DUPLICATE_WINDOW_MIN = 30;
 
+
+const effectiveReportDate = (report) => report.updatedAt || report.createdAt;
 const ageMinutes = (createdAt, now) => (now - new Date(createdAt).getTime()) / 60000;
 
 export function reportWeight(report, now = Date.now()) {
-  const age = ageMinutes(report.createdAt, now);
+  const age = ageMinutes(effectiveReportDate(report), now);
   if (age < 0 || age > FRESH_WINDOW_MIN) return 0;
   const decay = Math.pow(0.5, age / HALF_LIFE_MIN);
   return decay * (report.isAnonymous ? ANON_WEIGHT : 1);
@@ -24,7 +27,8 @@ export function reportWeight(report, now = Date.now()) {
 export function evaluateLocation(reports, now = Date.now()) {
   const fresh = reports
     .filter((r) => reportWeight(r, now) > 0)
-    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+    .sort((a, b) => new Date(effectiveReportDate(b)) - new Date(effectiveReportDate(a)));
 
   // One voice per contributor: repeated reports from the same person do not inflate confidence.
   // Only their most recent report is counted.
@@ -51,7 +55,8 @@ export function evaluateLocation(reports, now = Date.now()) {
     };
   }
 
-  const totals = { short: 0, moderate: 0, long: 0 };
+  const totals = { no_queue: 0, short: 0, moderate: 0, long: 0 };
+
   let total = 0;
   for (const v of voices) {
     const w = reportWeight(v, now);
@@ -60,15 +65,15 @@ export function evaluateLocation(reports, now = Date.now()) {
   }
 
   // Dominant level by weighted vote. On a tie we show the MORE crowded level,
-  // so a traveller is never told a queue is short when the evidence is split.
-  const status = ['long', 'moderate', 'short'].reduce(
+  // so a traveller is never told a queue is short when the evidence is split.]
+  const status = ['long', 'moderate', 'short', 'no_queue'].reduce(
     (best, l) => (totals[l] > totals[best] ? l : best),
     'long'
   );
   const agreement = totals[status] / total;
 
   const last = voices[0];
-  const lastAge = ageMinutes(last.createdAt, now);
+  const lastAge = ageMinutes(effectiveReportDate(last), now);
   const n = voices.length;
   const conflicting = n >= 2 && agreement < 0.6;
 
@@ -108,7 +113,7 @@ export function evaluateLocation(reports, now = Date.now()) {
     reportCount: fresh.length,
     agreement: Math.round(agreement * 100) / 100,
     conflicting,
-    lastReportAt: last.createdAt,
+    lastReportAt: effectiveReportDate(last),
     lastReportAgeMinutes: Math.round(lastAge),
     estimatedWaitMinutes: wSum ? Math.round(wVal / wSum) : null
   };

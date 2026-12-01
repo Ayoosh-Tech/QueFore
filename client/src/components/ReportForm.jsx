@@ -4,7 +4,8 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { api, ApiError } from '../lib/api.js';
 import { pendingAdd } from '../lib/idb.js';
 
-const LEVELS = ['short', 'moderate', 'long'];
+
+const LEVELS = ['no_queue', 'short', 'moderate', 'long'];
 
 // status: idle | submitting | sent | pending | error
 export default function ReportForm({ locationId, onSubmitted }) {

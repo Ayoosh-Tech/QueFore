@@ -106,3 +106,13 @@ test('reputation counts only reports matched by a different contributor', () => 
   const sameUser = [{ location: loc, queueLevel: 'long', createdAt: ago(12), contributorKey: 'user:me' }];
   assert.equal(confirmedCount(mine, sameUser), 0);
 });
+
+test('no_queue is a valid queue outcome and wins when it has the strongest evidence', () => {
+  const reports = [rep('no_queue', 5, 'a'), rep('no_queue', 6, 'b'), rep('short', 7, 'c')];
+  assert.equal(evaluateLocation(reports, NOW).status, 'no_queue');
+});
+
+test('editing a report refreshes its influence without changing its original createdAt', () => {
+  const old = rep('long', 200, 'a', { updatedAt: ago(2) });
+  assert.equal(reportWeight(old, NOW) > 0, true);
+});

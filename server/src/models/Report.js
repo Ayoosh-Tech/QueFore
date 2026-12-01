@@ -1,7 +1,7 @@
 
 import mongoose from 'mongoose';
 
-export const QUEUE_LEVELS = ['short', 'moderate', 'long'];
+export const QUEUE_LEVELS = ['no_queue', 'short', 'moderate', 'long'];
 
 const reportSchema = new mongoose.Schema({
   location: {
@@ -30,7 +30,8 @@ const reportSchema = new mongoose.Schema({
   isAnonymous: { type: Boolean, default: true },
   contributorKey: { type: String, required: true, index: true },
   isDemo: { type: Boolean, default: false, index: true },
-  createdAt: { type: Date, default: Date.now, index: true }
+  createdAt: { type: Date, default: Date.now, index: true },
+  updatedAt: { type: Date, default: null }
 });
 
 export default mongoose.model('Report', reportSchema);

@@ -21,7 +21,7 @@ router.post('/', optionalAuth, reportLimiter, async (req, res, next) => {
       return res.status(400).json({ error: 'Please choose a valid location.' });
     }
     if (!QUEUE_LEVELS.includes(queueLevel)) {
-      return res.status(400).json({ error: 'Please choose short, moderate or long.' });
+      return res.status(400).json({ error: 'Please choose no queue, short, moderate or long.' });
     }
     if (estimatedWaitMinutes === '' || estimatedWaitMinutes == null) {
       estimatedWaitMinutes = null;
@@ -75,6 +75,31 @@ router.post('/', optionalAuth, reportLimiter, async (req, res, next) => {
   } catch (err) {
     next(err);
   }
+});
+
+
+// PUT /api/reports/:id — only the signed-in owner may correct their report.
+router.put('/:id', requireAuth, reportLimiter, async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: 'Report not found.' });
+    const report = await Report.findOne({ _id: req.params.id, user: req.user.id });
+    if (!report) return res.status(404).json({ error: 'Report not found or you do not have permission to edit it.' });
+    const { queueLevel } = req.body || {};
+    let { estimatedWaitMinutes } = req.body || {};
+    if (!QUEUE_LEVELS.includes(queueLevel)) return res.status(400).json({ error: 'Choose no queue, short, moderate or long.' });
+    if (estimatedWaitMinutes === '' || estimatedWaitMinutes == null) estimatedWaitMinutes = null;
+    else {
+      estimatedWaitMinutes = Number(estimatedWaitMinutes);
+      if (!Number.isInteger(estimatedWaitMinutes) || estimatedWaitMinutes < 0 || estimatedWaitMinutes > 480)
+        return res.status(400).json({ error: 'Estimated wait must be a whole number from 0 to 480.' });
+    }
+    report.queueLevel = queueLevel;
+    report.estimatedWaitMinutes = estimatedWaitMinutes;
+    report.updatedAt = new Date();
+    await report.save();
+    const fresh = await Report.find({ location: report.location, createdAt: { $gte: new Date(Date.now() - FRESH_WINDOW_MIN * 60000) } }).lean();
+    res.json({ report: formatReport(report), summary: evaluateLocation(fresh), message: 'Your report has been updated.' });
+  } catch (err) { next(err); }
 });
 
 // GET /api/reports/mine  (contribution history for signed-in users)

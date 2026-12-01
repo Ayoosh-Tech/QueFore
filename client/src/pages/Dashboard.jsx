@@ -8,6 +8,7 @@ import { cacheSet, cacheGet, pendingAll } from '../lib/idb.js';
 import { flushPending } from '../lib/sync.js';
 import LocationCard from '../components/LocationCard.jsx';
 import MapView from '../components/MapView.jsx';
+import AddLocationForm from '../components/AddLocationForm.jsx';
 import { ConfidenceExplainer } from '../components/StatusBadges.jsx';
 import { haversineKm } from '../lib/geo.js';
 
@@ -124,6 +125,9 @@ export default function Dashboard() {
         <input id="q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('dashboard.searchPlaceholder')} maxLength={80} />
         <button type="submit" className="btn btn-primary">{t('dashboard.search')}</button>
       </form>
+
+
+      <AddLocationForm onCreated={() => setReloadKey((k) => k + 1)} />
 
       <div className="toolbar">
         <div className="tabs" role="tablist">

@@ -26,6 +26,9 @@ export function formatLocation(loc, summary) {
     lat: loc.lat,
     lng: loc.lng,
     isDemo: !!loc.isDemo,
+    isVerified: !!loc.isVerified,
+    isCommunitySubmitted: !!loc.createdBy && !loc.isVerified,
+    // Report editing and community location submissions
     summary
   };
 }
@@ -37,6 +40,7 @@ export function formatReport(r) {
     estimatedWaitMinutes: r.estimatedWaitMinutes,
     isAnonymous: r.isAnonymous,
     isDemo: !!r.isDemo,
-    createdAt: r.createdAt
+    createdAt: r.createdAt,
+    updatedAt: r.updatedAt || null
   };
 }

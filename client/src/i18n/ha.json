@@ -42,12 +42,13 @@
     "error": "Ba mu iya loda wurare ba. Duba haɗin intanet ka sake gwadawa.",
     "empty": "Babu wurin da ya dace da bincikenka.",
     "emptyHint": "Gwada wani nau'i ko wata kalma.",
-    "demoNotice": "Bayanan gwaji: wurare da rahotanni na ƙage don nuna yadda QueFore yake aiki. Ba bayanan layi na gaskiya ba ne.",
+    "demoNotice": "Alamar DEMO tana nuna bayanan gwaji. Ba a tantance wuraren da al’umma ta ƙara ba.",
     "cachedNotice": "Ba ka da intanet. Ana nuna bayanan da aka adana. Lokacin da ke nan shi ne lokacin sabuntawa na ƙarshe.",
     "locationCount": "wurare {{count}}",
     "search": "Nema",
     "nearMe": "Kusa da ni",
-    "geoDenied": "Ba a samun wurinka, don haka ba a jera wurare bisa nisa ba."
+    "geoDenied": "Ba a samun wurinka, don haka ba a jera wurare bisa nisa ba.",
+    "addLocation": "Ƙara wurin da babu shi"
   },
   "queue": {
     "short": "Layi gajere",
@@ -60,7 +61,8 @@
     "lastReport": "Rahoto na ƙarshe",
     "ago": "an yi {{time}} da suka wuce",
     "justNow": "yanzu",
-    "unknownText": "Babu wanda ya ba da rahoto a wannan wuri kwanan nan. Rashin sani ba ɗaya yake da gajeren layi ba."
+    "unknownText": "Babu wanda ya ba da rahoto a wannan wuri kwanan nan. Rashin sani ba ɗaya yake da gajeren layi ba.",
+    "no_queue": "Babu layi"
   },
   "confidence": {
     "label": "Tabbaci",
@@ -101,12 +103,13 @@
     "cachedBadge": "An adana a wannan na'ura",
     "staleNote": "An adana wannan bayani a baya, yana iya zama bai sabu ba.",
     "reportHere": "Ba da rahoton layi a nan",
-    "notFound": "Ba a sami wannan wuri ba."
+    "notFound": "Ba a sami wannan wuri ba.",
+    "communityBadge": "AL’UMMA TA ƘARA · BA A TANTANCE BA"
   },
   "report": {
     "title": "Ba da rahoton layi",
     "intro": "Ka taimaki wasu ta hanyar raba abin da ka gani. Yana ɗaukar ƙasa da daƙiƙa 10.",
-    "level": "Layin yana da tsawo kaɗan?",
+    "level": "Yaya layin yake?",
     "wait": "Lokacin jira da ake tsammani a minti (ba dole ba)",
     "waitHint": "Bar wuri babu komai idan ba ka da tabbas.",
     "submit": "Aika rahoto",
@@ -148,7 +151,11 @@
     "history": "Tarihin gudummawa",
     "empty": "Ba ka aika kowane rahoto ba tukuna.",
     "signInPrompt": "Shiga don ganin tarihin gudummawarka.",
-    "anonymousShort": "Ba tare da suna ba"
+    "anonymousShort": "Ba tare da suna ba",
+    "edit": "Gyara rahoto",
+    "save": "Ajiye canje-canje",
+    "updated": "An gyara",
+    "wait": "Lokacin jira (mintuna)"
   },
   "common": {
     "loading": "Ana lodawa…",
@@ -166,5 +173,19 @@
   },
   "footer": {
     "disclaimer": "QueFore yana nuna bayanan da al'umma ta bayar. Ba shi da alaƙa da wani banki, gidan man fetur, kantin magani ko asibiti, kuma ba ya tabbatar da bayanan hukuma."
+  },
+  "locationForm": {
+    "title": "Ƙara wuri a Kano",
+    "name": "Sunan wurin",
+    "category": "Nau’i",
+    "area": "Unguwa",
+    "address": "Adireshi (ba dole ba)",
+    "useGps": "Yi amfani da GPS dina",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "submit": "Aika wurin",
+    "success": "An ƙara wurin. Har yanzu ba a tantance shi ba.",
+    "gpsError": "Ba a samu GPS ba. Shigar da coordinates da hannu.",
+    "login": "Shiga domin ƙara wuri."
   }
 }

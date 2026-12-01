@@ -58,7 +58,7 @@ export default function LocationDetail() {
 
       <header className="detail-head">
         <span className="category-tag">{t(`categories.${loc.category}`)}</span>
-        {loc.isDemo && <span className="demo-badge">{t('detail.demoBadge')}</span>}
+        {loc.isDemo && <span className="demo-badge">{t('detail.demoBadge')}</span>}{loc.isCommunitySubmitted && <span className="demo-badge">{t('detail.communityBadge')}</span>}
         <h1>{loc.name}</h1>
         <p className="muted">{[loc.area, loc.address, loc.city].filter(Boolean).join(' · ')}</p>
         {isStale && (

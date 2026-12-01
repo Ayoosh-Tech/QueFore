@@ -13,6 +13,8 @@ const locationSchema = new mongoose.Schema({
   lng: { type: Number, required: true, min: -180, max: 180 },
   // Demonstration rows are clearly flagged so they can be replaced by verified data later.
   isDemo: { type: Boolean, default: false, index: true },
+  isVerified: { type: Boolean, default: false, index: true },
+  createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   createdAt: { type: Date, default: Date.now }
 });
 

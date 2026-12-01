@@ -41,12 +41,13 @@
     "error": "We could not load locations. Check your connection and try again.",
     "empty": "No locations match your search.",
     "emptyHint": "Try another category or search term.",
-    "demoNotice": "Demonstration data: fictional locations and reports for showing how QueFore works. Not genuine queue information.",
+    "demoNotice": "DEMO labels identify sample data. Community-submitted locations are not yet verified.",
     "cachedNotice": "You are offline. Showing saved information. Times shown are when it was last updated.",
     "locationCount": "{{count}} locations",
     "search": "Search",
     "nearMe": "Near me",
-    "geoDenied": "Location is not available, so results are not sorted by distance."
+    "geoDenied": "Location is not available, so results are not sorted by distance.",
+    "addLocation": "Add a missing place"
   },
   "queue": {
     "short": "Short queue",
@@ -59,7 +60,8 @@
     "lastReport": "Last report",
     "ago": "{{time}} ago",
     "justNow": "just now",
-    "unknownText": "Nobody has reported this location recently. An unknown queue is not the same as a short queue."
+    "unknownText": "Nobody has reported this location recently. An unknown queue is not the same as a short queue.",
+    "no_queue": "No queue"
   },
   "confidence": {
     "label": "Confidence",
@@ -100,12 +102,13 @@
     "cachedBadge": "Saved on this device",
     "staleNote": "This information was saved earlier and may be out of date.",
     "reportHere": "Report the queue here",
-    "notFound": "This location could not be found."
+    "notFound": "This location could not be found.",
+    "communityBadge": "COMMUNITY SUBMITTED · NOT VERIFIED"
   },
   "report": {
     "title": "Report the queue",
     "intro": "Help others by sharing what you see. Takes under 10 seconds.",
-    "level": "How long is the queue?",
+    "level": "What is the queue situation?",
     "wait": "Estimated wait in minutes (optional)",
     "waitHint": "Leave blank if you are not sure.",
     "submit": "Submit report",
@@ -147,7 +150,11 @@
     "history": "Contribution history",
     "empty": "You have not submitted any reports yet.",
     "signInPrompt": "Sign in to see your contribution history.",
-    "anonymousShort": "Anonymous"
+    "anonymousShort": "Anonymous",
+    "edit": "Edit report",
+    "save": "Save changes",
+    "updated": "Updated",
+    "wait": "Estimated wait (minutes)"
   },
   "common": {
     "loading": "Loading…",
@@ -165,5 +172,19 @@
   },
   "footer": {
     "disclaimer": "QueFore shows community-reported information. It is not affiliated with any bank, fuel station, pharmacy or hospital, and does not verify official opening or queue data."
+  },
+  "locationForm": {
+    "title": "Add a place in Kano",
+    "name": "Business or facility name",
+    "category": "Category",
+    "area": "Area / neighbourhood",
+    "address": "Street address (optional)",
+    "useGps": "Use my current GPS location",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "submit": "Submit place",
+    "success": "Place added. It is community-submitted and not yet verified.",
+    "gpsError": "Could not get your location. Enter coordinates manually.",
+    "login": "Sign in to add a place."
   }
 }

@@ -5,6 +5,7 @@ import Report from '../models/Report.js';
 import { evaluateLocation } from '../services/confidence.js';
 import { recommendAlternatives } from '../services/alternatives.js';
 import { escapeRegex, formatLocation, formatReport } from '../utils/helpers.js';
+import { requireAuth } from '../middleware/auth.js';
 
 const router = Router();
 const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
@@ -23,6 +24,30 @@ async function reportsByLocation(locationIds) {
   }
   return map;
 }
+
+
+// POST /api/locations — registered users can propose a community location.
+router.post('/', requireAuth, async (req, res, next) => {
+  try {
+    const body = req.body || {};
+    const name = String(body.name || '').trim();
+    const category = String(body.category || '');
+    const area = String(body.area || '').trim();
+    const address = String(body.address || '').trim();
+    const lat = Number(body.lat);
+    const lng = Number(body.lng);
+    if (name.length < 2 || name.length > 120) return res.status(400).json({ error: 'Place name must be 2 to 120 characters.' });
+    if (!CATEGORY_LIST.includes(category)) return res.status(400).json({ error: 'Choose a valid category.' });
+    if (!Number.isFinite(lat) || lat < 10.5 || lat > 13.2 || !Number.isFinite(lng) || lng < 7.0 || lng > 10.8) {
+      return res.status(400).json({ error: 'Enter valid coordinates within Kano State.' });
+    }
+    const duplicate = await Location.findOne({ name: new RegExp('^' + escapeRegex(name) + '$', 'i'), lat: { $gt: lat - 0.001, $lt: lat + 0.001 }, lng: { $gt: lng - 0.001, $lt: lng + 0.001 } }).lean();
+    if (duplicate) return res.status(409).json({ error: 'A similar location already exists. Please select it instead.' });
+    const loc = await Location.create({ name, category, area, address, city: 'Kano', state: 'Kano State', lat, lng, isDemo: false, isVerified: false, createdBy: req.user.id });
+    res.status(201).json({ location: formatLocation(loc, evaluateLocation([])), message: 'Location submitted for community use. It is not yet verified.' });
+  } catch (err) { next(err); }
+});
+
 
 // GET /api/locations?category=bank&q=sabon
 router.get('/', async (req, res, next) => {
