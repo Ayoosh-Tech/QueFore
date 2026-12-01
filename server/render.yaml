@@ -1,0 +1,19 @@
+# Render Blueprint for the QueFore API.
+# In Render: New > Blueprint > connect your GitHub repo.
+services:
+  - type: web
+    name: quefore-api
+    runtime: node
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false        # set in Render dashboard (MongoDB Atlas string)
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_ORIGIN
+        sync: false        # e.g. https://quefore.vercel.app
