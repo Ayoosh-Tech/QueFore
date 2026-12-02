@@ -111,22 +111,36 @@ router.get('/mine', requireAuth, async (req, res, next) => {
       .populate('location', 'name category area')
       .lean();
 
-    // Reputation compares raw location ids, so flatten the populated location first.
-    const flat = mine.map((r) => ({ ...r, location: String(r.location?._id ?? r.location) }));
-    const locationIds = [...new Set(flat.map((r) => r.location))];
+// Safely handle reports whose locations may have been deleted.
+const flat = mine.map((r) => ({
+  ...r,
+  location: r.location?._id
+    ? String(r.location._id)
+    : null
+}));
+
+const locationIds = [
+  ...new Set(flat.map(r => r.location).filter(Boolean))
+];
+
     const earliest = flat.length
       ? new Date(Math.min(...flat.map((r) => new Date(r.createdAt).getTime())) - CONFIRM_WINDOW_MIN * 60000)
       : new Date();
-    const others = await Report.find({
+    const others = locationIds.length
+  ? await Report.find({
       location: { $in: locationIds },
       createdAt: { $gte: earliest }
-    }).lean();
+    }).lean()
+  : [];
 
     const user = await User.findById(req.user.id).lean();
     res.json({
       stats: {
         total: user?.contributionCount ?? mine.length,
-        confirmed: confirmedCount(flat, others)
+        confirmed: confirmedCount(
+  flat.filter(r => r.locationId),
+  others
+)
       },
       reports: mine.map((r) => ({
         ...formatReport(r),
