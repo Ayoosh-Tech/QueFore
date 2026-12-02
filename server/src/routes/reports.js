@@ -135,7 +135,8 @@ router.get('/mine', requireAuth, async (req, res, next) => {
           : null
       }))
     });
-  } catch (err) {
+    } catch (err) {
+    console.error('[QUEFORE MY CONTRIBUTIONS ERROR]', err.stack || err);
     next(err);
   }
 });
