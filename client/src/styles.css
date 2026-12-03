@@ -738,3 +738,41 @@ button, input {
   color: #202a25;
 }
 
+/* Password visibility controls */
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.password-input-wrap input {
+  width: 100%;
+  padding-right: 46px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  border: none;
+  background: transparent;
+  color: var(--muted, #777);
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.password-toggle:hover {
+  color: var(--text, #222);
+}
+
+.password-toggle:focus-visible {
+  outline: 2px solid var(--primary, #287b58);
+  outline-offset: 3px;
+}
+
