@@ -47,9 +47,21 @@ const [deleteError, setDeleteError] = useState('');
   if (status === 'loading') return <div className="container section"><p className="muted" role="status">{t('common.loading')}</p></div>;
   if (status === 'notFound') return <div className="container section"><p className="notice notice-error">{t('detail.notFound')}</p></div>;
   if (status === 'error') {
-   async function handleDeleteLocation() {
+   
+    return (
+      <div className="container section notice notice-error" role="alert">
+        {t('dashboard.error')} <button type="button" className="btn btn-ghost" onClick={load}>{t('common.retry')}</button>
+      </div>
+    );
+  }
+
+  const { location: loc, recentReports, alternatives } = data;
+  const s = loc.summary;
+  const isStale = cachedAt != null;
+
+  async function handleDeleteLocation() {
   const confirmed = window.confirm(
-    'Are you sure you want to remove this location? This action cannot be undone.'
+    'Are you sure you want to remove this location?'
   );
 
   if (!confirmed) return;
@@ -69,17 +81,6 @@ const [deleteError, setDeleteError] = useState('');
     setDeleting(false);
   }
 }
-
-    return (
-      <div className="container section notice notice-error" role="alert">
-        {t('dashboard.error')} <button type="button" className="btn btn-ghost" onClick={load}>{t('common.retry')}</button>
-      </div>
-    );
-  }
-
-  const { location: loc, recentReports, alternatives } = data;
-  const s = loc.summary;
-  const isStale = cachedAt != null;
 
   return (
     <div className="container detail">
