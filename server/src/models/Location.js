@@ -1,3 +1,4 @@
+
 import mongoose from 'mongoose';
 
 export const CATEGORY_LIST = ['bank', 'fuel', 'pharmacy', 'hospital'];
@@ -11,11 +12,26 @@ const locationSchema = new mongoose.Schema({
   state: { type: String, default: 'Kano State' },
   lat: { type: Number, required: true, min: -90, max: 90 },
   lng: { type: Number, required: true, min: -180, max: 180 },
-  // Demonstration rows are clearly flagged so they can be replaced by verified data later.
+
   isDemo: { type: Boolean, default: false, index: true },
   isVerified: { type: Boolean, default: false, index: true },
-  createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
-  createdAt: { type: Date, default: Date.now }
+
+  createdBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    default: null
+  },
+
+  createdAt: { type: Date, default: Date.now },
+
+  // Soft deletion
+  isDeleted: { type: Boolean, default: false, index: true },
+  deletedAt: { type: Date, default: null },
+  deletedBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    default: null
+  }
 });
 
 export default mongoose.model('Location', locationSchema);

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, Navigation, Clock, Info } from 'lucide-react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Navigation, Clock, Info, Trash2 } from 'lucide-react';
 import { useT } from '../i18n/LanguageContext.jsx';
 import { api, ApiError } from '../lib/api.js';
 import { cacheSet, cacheGet } from '../lib/idb.js';
@@ -9,6 +9,11 @@ import ReportForm from '../components/ReportForm.jsx';
 
 export default function LocationDetail() {
   const { t } = useT();
+  const { token, user } = useAuth();
+const navigate = useNavigate();
+
+const [deleting, setDeleting] = useState(false);
+const [deleteError, setDeleteError] = useState('');
   const { id } = useParams();
   const [data, setData] = useState(null);
   const [status, setStatus] = useState('loading'); // loading | ready | notFound | error
@@ -41,6 +46,29 @@ export default function LocationDetail() {
   if (status === 'loading') return <div className="container section"><p className="muted" role="status">{t('common.loading')}</p></div>;
   if (status === 'notFound') return <div className="container section"><p className="notice notice-error">{t('detail.notFound')}</p></div>;
   if (status === 'error') {
+   async function handleDeleteLocation() {
+  const confirmed = window.confirm(
+    'Are you sure you want to remove this location? This action cannot be undone.'
+  );
+
+  if (!confirmed) return;
+
+  setDeleting(true);
+  setDeleteError('');
+
+  try {
+    await api(`/locations/${loc.id}`, {
+      method: 'DELETE',
+      token
+    });
+
+    navigate('/dashboard');
+  } catch (err) {
+    setDeleteError(err.message || 'Unable to remove this location.');
+    setDeleting(false);
+  }
+}
+
     return (
       <div className="container section notice notice-error" role="alert">
         {t('dashboard.error')} <button type="button" className="btn btn-ghost" onClick={load}>{t('common.retry')}</button>
@@ -61,6 +89,27 @@ export default function LocationDetail() {
         {loc.isDemo && <span className="demo-badge">{t('detail.demoBadge')}</span>}{loc.isCommunitySubmitted && <span className="demo-badge">{t('detail.communityBadge')}</span>}
         <h1>{loc.name}</h1>
         <p className="muted">{[loc.area, loc.address, loc.city].filter(Boolean).join(' · ')}</p>
+
+        {loc.isCommunitySubmitted && user && (
+  <div className="location-delete-action">
+    <button
+      type="button"
+      className="btn btn-danger"
+      onClick={handleDeleteLocation}
+      disabled={deleting}
+    >
+      <Trash2 size={16} />
+      {deleting ? 'Removing...' : 'Remove My Location'}
+    </button>
+
+    {deleteError && (
+      <p className="notice notice-error" role="alert">
+        {deleteError}
+      </p>
+    )}
+  </div>
+)}
+
         {isStale && (
           <p className="notice notice-cached small">
             {t('detail.staleNote')} (<AgeText minutes={(Date.now() - cachedAt) / 60000} />)

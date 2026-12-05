@@ -48,12 +48,43 @@ router.post('/', requireAuth, async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
+// DELETE /api/locations/:id — only the owner can remove their location.
+router.delete('/:id', requireAuth, async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).json({ error: 'Location not found.' });
+    }
+
+    const location = await Location.findOne({
+      _id: req.params.id,
+      createdBy: req.user.id,
+      isDemo: false,
+      isDeleted: false
+    });
+
+    if (!location) {
+      return res.status(404).json({
+        error: 'Location not found or you cannot remove this location.'
+      });
+    }
+
+    location.isDeleted = true;
+    await location.save();
+
+    res.json({
+      message: 'Your location has been removed successfully.'
+    });
+  } catch (err) {
+    next(err);
+  }
+});
 
 // GET /api/locations?category=bank&q=sabon
 router.get('/', async (req, res, next) => {
   try {
     const { category, q } = req.query;
-    const filter = {};
+    /**const filter = {};**/
+    const filter = { isDeleted: { $ne: true } };
 
     if (category) {
       if (!CATEGORY_LIST.includes(String(category))) {
@@ -68,6 +99,7 @@ router.get('/', async (req, res, next) => {
 
     const locations = await Location.find(filter).sort({ name: 1 }).limit(200).lean();
     const byLoc = await reportsByLocation(locations.map((l) => l._id));
+
     const items = locations.map((l) =>
       formatLocation(l, evaluateLocation(byLoc.get(String(l._id)) || []))
     );
@@ -83,10 +115,13 @@ router.get('/:id', async (req, res, next) => {
     if (!mongoose.isValidObjectId(req.params.id)) {
       return res.status(404).json({ error: 'Location not found.' });
     }
-    const loc = await Location.findById(req.params.id).lean();
+
+    //const loc = await Location.findById(req.params.id).lean();
+    const loc = await Location.findOne({ _id: req.params.id, isDeleted: { $ne: true } }).lean();
     if (!loc) return res.status(404).json({ error: 'Location not found.' });
 
-    const sameCategory = await Location.find({ category: loc.category }).limit(200).lean();
+    //const sameCategory = await Location.find({ category: loc.category }).limit(200).lean();
+    const sameCategory = await Location.find({ category: loc.category, isDeleted: { $ne: true } }).limit(200).lean();
     const byLoc = await reportsByLocation(sameCategory.map((l) => l._id));
 
     const summary = evaluateLocation(byLoc.get(String(loc._id)) || []);
