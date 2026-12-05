@@ -219,7 +219,7 @@ export default function Profile() {
 
                     {location.isDeleted ? (
                       <div>
-                       // <span className="small muted">
+                        <span className="small muted">
                          {t('profile.deletedLocations')}
                         </span>
 
