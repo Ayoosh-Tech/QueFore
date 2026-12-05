@@ -41,7 +41,13 @@ router.post('/', requireAuth, async (req, res, next) => {
     if (!Number.isFinite(lat) || lat < 10.5 || lat > 13.2 || !Number.isFinite(lng) || lng < 7.0 || lng > 10.8) {
       return res.status(400).json({ error: 'Enter valid coordinates within Kano State.' });
     }
-    const duplicate = await Location.findOne({ name: new RegExp('^' + escapeRegex(name) + '$', 'i'), lat: { $gt: lat - 0.001, $lt: lat + 0.001 }, lng: { $gt: lng - 0.001, $lt: lng + 0.001 } }).lean();
+    //const duplicate = await Location.findOne({ name: new RegExp('^' + escapeRegex(name) + '$', 'i'), lat: { $gt: lat - 0.001, $lt: lat + 0.001 }, lng: { $gt: lng - 0.001, $lt: lng + 0.001 } }).lean();
+    const duplicate = await Location.findOne({
+  name: new RegExp('^' + escapeRegex(name) + '$', 'i'),
+  lat: { $gt: lat - 0.001, $lt: lat + 0.001 },
+  lng: { $gt: lng - 0.001, $lt: lng + 0.001 },
+  isDeleted: { $ne: true }
+}).lean();
     if (duplicate) return res.status(409).json({ error: 'A similar location already exists. Please select it instead.' });
     const loc = await Location.create({ name, category, area, address, city: 'Kano', state: 'Kano State', lat, lng, isDemo: false, isVerified: false, createdBy: req.user.id });
     res.status(201).json({ location: formatLocation(loc, evaluateLocation([])), message: 'Location submitted for community use. It is not yet verified.' });
@@ -86,6 +92,73 @@ router.delete('/:id', requireAuth, async (req, res, next) => {
   }
 });
 
+
+// POST /api/locations/:id/restore
+router.post('/:id/restore', requireAuth, async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).json({ error: 'Location not found.' });
+    }
+
+    const location = await Location.findOne({
+      _id: req.params.id,
+      createdBy: req.user.id,
+      isDemo: false,
+      isDeleted: true
+    });
+
+    if (!location) {
+      return res.status(404).json({
+        error: 'Deleted location not found or you cannot restore it.'
+      });
+    }
+
+    location.isDeleted = false;
+    location.deletedAt = null;
+    location.deletedBy = null;
+
+    await location.save();
+
+    res.json({
+      message: 'Your location has been restored successfully.'
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET MY LOCATIONS — includes active and deleted locations
+router.get('/mine', requireAuth, async (req, res, next) => {
+  try {
+    const locations = await Location.find({
+      createdBy: req.user.id,
+      isDemo: false
+    })
+      .sort({ createdAt: -1 })
+      .lean();
+
+    res.json({
+      locations: locations.map((location) => ({
+        id: String(location._id),
+        name: location.name,
+        category: location.category,
+        area: location.area,
+        address: location.address,
+        city: location.city,
+        state: location.state,
+        lat: location.lat,
+        lng: location.lng,
+        isDemo: location.isDemo,
+        isVerified: location.isVerified,
+        isDeleted: Boolean(location.isDeleted),
+        deletedAt: location.deletedAt,
+        createdAt: location.createdAt
+      }))
+    });
+  } catch (err) {
+    next(err);
+  }
+});
 
 // GET /api/locations?category=bank&q=sabon
 router.get('/', async (req, res, next) => {

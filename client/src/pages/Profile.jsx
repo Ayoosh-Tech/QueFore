@@ -13,6 +13,7 @@ export default function Profile() {
   const { token, user, ready } = useAuth();
 
   const [data, setData] = useState(null);
+  const [locations, setLocations] = useState([]);
   const [status, setStatus] = useState('loading');
   const [editing, setEditing] = useState(null);
   const [level, setLevel] = useState('');
@@ -21,18 +22,25 @@ export default function Profile() {
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(null);
+  const [restoring, setRestoring] = useState(null);
 
-  const load = useCallback(() => {
+  const load = useCallback(async () => {
     if (!token) return;
 
     setStatus('loading');
 
-    api('/reports/mine', { token })
-      .then((res) => {
-        setData(res);
-        setStatus('ready');
-      })
-      .catch(() => setStatus('error'));
+    try {
+      const [reportsResult, locationsResult] = await Promise.all([
+        api('/reports/mine', { token }),
+        api('/locations/mine', { token })
+      ]);
+
+      setData(reportsResult);
+      setLocations(locationsResult.locations || []);
+      setStatus('ready');
+    } catch (err) {
+      setStatus('error');
+    }
   }, [token]);
 
   useEffect(() => {
@@ -57,7 +65,10 @@ export default function Profile() {
 
     const minutes = wait === '' ? null : Number(wait);
 
-    if (minutes !== null && (!Number.isInteger(minutes) || minutes < 0 || minutes > 480)) {
+    if (
+      minutes !== null &&
+      (!Number.isInteger(minutes) || minutes < 0 || minutes > 480)
+    ) {
       setError(t('profile.invalidWait'));
       return;
     }
@@ -76,7 +87,7 @@ export default function Profile() {
 
       setEditing(null);
       setMessage(t('profile.updated'));
-      load();
+      await load();
     } catch (err) {
       setError(err.message || t('common.error'));
     } finally {
@@ -102,11 +113,37 @@ export default function Profile() {
       if (editing === report.id) setEditing(null);
 
       setMessage(t('profile.deleted'));
-      load();
+      await load();
     } catch (err) {
       setError(err.message || t('common.error'));
     } finally {
       setDeleting(null);
+    }
+  }
+
+  async function restoreLocation(location) {
+    const confirmed = window.confirm(
+      `Restore "${location.name}"? It will become visible again.`
+    );
+
+    if (!confirmed) return;
+
+    setRestoring(location.id);
+    setMessage('');
+    setError('');
+
+    try {
+      await api(`/locations/${location.id}/restore`, {
+        method: 'POST',
+        token
+      });
+
+      setMessage(`${location.name} has been restored.`);
+      await load();
+    } catch (err) {
+      setError(err.message || t('common.error'));
+    } finally {
+      setRestoring(null);
     }
   }
 
@@ -135,7 +172,9 @@ export default function Profile() {
       <p className="muted">{user.displayName}</p>
 
       {status === 'loading' && (
-        <p className="muted" role="status">{t('common.loading')}</p>
+        <p className="muted" role="status">
+          {t('common.loading')}
+        </p>
       )}
 
       {status === 'error' && (
@@ -145,128 +184,193 @@ export default function Profile() {
       )}
 
       {message && (
-        <p className="notice notice-success" role="status">{message}</p>
+        <p className="notice notice-success" role="status">
+          {message}
+        </p>
       )}
 
       {error && (
-        <p className="notice notice-error" role="alert">{error}</p>
+        <p className="notice notice-error" role="alert">
+          {error}
+        </p>
       )}
 
-      {status === 'ready' && data && (
+      {status === 'ready' && (
         <>
-          <div className="stats">
-            <div className="card stat">
-              <strong>{data.stats.total}</strong>
-              <span>{t('profile.total')}</span>
-            </div>
+          <section>
+            <h2>My Locations</h2>
 
-            <div className="card stat">
-              <strong>{data.stats.confirmed}</strong>
-              <span>{t('profile.confirmed')}</span>
-              <small className="muted">{t('profile.confirmedHint')}</small>
-            </div>
-          </div>
+            {locations.length === 0 ? (
+              <p className="muted">
+                You haven't added any locations yet.
+              </p>
+            ) : (
+              <ul className="recent-list">
+                {locations.map((location) => (
+                  <li key={location.id} className="card recent-item">
+                    <div>
+                      <strong>{location.name}</strong>
+                      <p className="small muted">
+                        {location.category} · {location.area || location.city}
+                      </p>
+                    </div>
 
-          <h2>{t('profile.history')}</h2>
+                    {location.isDeleted ? (
+                      <div>
+                        <span className="small muted">
+                          Deleted
+                        </span>
 
-          {data.reports.length === 0 ? (
-            <p className="muted">{t('profile.empty')}</p>
-          ) : (
-            <ul className="recent-list">
-              {data.reports.map((report) => (
-                <li key={report.id} className="card recent-item">
-                  <QueueStatus status={report.queueLevel} />
-
-                  <span>
-                    {report.location ? (
-                      <Link to={`/locations/${report.location.id}`}>
-                        {report.location.name}
-                      </Link>
-                    ) : '—'}
-                  </span>
-
-                  <span className="small muted">
-                    <AgeText
-                      minutes={
-                        (Date.now() - new Date(report.createdAt).getTime()) / 60000
-                      }
-                    />
-                    {report.updatedAt
-                      ? ` · ${t('profile.updated')}`
-                      : ''}
-                  </span>
-
-                  {editing === report.id ? (
-                    <div className="edit-report">
-                      <label className="field">
-                        <span>{t('report.level')}</span>
-                        <select
-                          value={level}
-                          onChange={(e) => setLevel(e.target.value)}
+                        <button
+                          className="btn btn-primary"
+                          type="button"
+                          disabled={restoring !== null}
+                          onClick={() => restoreLocation(location)}
                         >
-                          {LEVELS.map((item) => (
-                            <option key={item} value={item}>
-                              {t(`queue.${item}`)}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
+                          {restoring === location.id
+                            ? 'Restoring...'
+                            : 'Restore location'}
+                        </button>
+                      </div>
+                    ) : (
+                      <Link
+                        to={`/locations/${location.id}`}
+                        className="btn btn-ghost"
+                      >
+                        View location
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
 
-                      <label className="field">
-                        <span>{t('profile.wait')}</span>
-                        <input
-                          type="number"
-                          min="0"
-                          max="480"
-                          value={wait}
-                          onChange={(e) => setWait(e.target.value)}
+          <hr />
+
+          {data && (
+            <>
+              <div className="stats">
+                <div className="card stat">
+                  <strong>{data.stats.total}</strong>
+                  <span>{t('profile.total')}</span>
+                </div>
+
+                <div className="card stat">
+                  <strong>{data.stats.confirmed}</strong>
+                  <span>{t('profile.confirmed')}</span>
+                  <small className="muted">
+                    {t('profile.confirmedHint')}
+                  </small>
+                </div>
+              </div>
+
+              <h2>{t('profile.history')}</h2>
+
+              {data.reports.length === 0 ? (
+                <p className="muted">{t('profile.empty')}</p>
+              ) : (
+                <ul className="recent-list">
+                  {data.reports.map((report) => (
+                    <li key={report.id} className="card recent-item">
+                      <QueueStatus status={report.queueLevel} />
+
+                      <span>
+                        {report.location ? (
+                          <Link to={`/locations/${report.location.id}`}>
+                            {report.location.name}
+                          </Link>
+                        ) : '—'}
+                      </span>
+
+                      <span className="small muted">
+                        <AgeText
+                          minutes={
+                            (Date.now() -
+                              new Date(report.createdAt).getTime()) /
+                            60000
+                          }
                         />
-                      </label>
+                        {report.updatedAt
+                          ? ` · ${t('profile.updated')}`
+                          : ''}
+                      </span>
 
-                      <button
-                        className="btn btn-primary"
-                        type="button"
-                        disabled={saving}
-                        onClick={() => saveEdit(report.id)}
-                      >
-                        {saving ? t('common.loading') : t('profile.save')}
-                      </button>
+                      {editing === report.id ? (
+                        <div className="edit-report">
+                          <label className="field">
+                            <span>{t('report.level')}</span>
+                            <select
+                              value={level}
+                              onChange={(e) => setLevel(e.target.value)}
+                            >
+                              {LEVELS.map((item) => (
+                                <option key={item} value={item}>
+                                  {t(`queue.${item}`)}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
 
-                      <button
-                        className="btn btn-ghost"
-                        type="button"
-                        disabled={saving}
-                        onClick={() => setEditing(null)}
-                      >
-                        {t('common.cancel')}
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="report-actions">
-                      <button
-                        className="btn btn-ghost"
-                        type="button"
-                        disabled={deleting !== null}
-                        onClick={() => startEdit(report)}
-                      >
-                        {t('profile.edit')}
-                      </button>
+                          <label className="field">
+                            <span>{t('profile.wait')}</span>
+                            <input
+                              type="number"
+                              min="0"
+                              max="480"
+                              value={wait}
+                              onChange={(e) => setWait(e.target.value)}
+                            />
+                          </label>
 
-                      <button
-                        className="btn btn-ghost"
-                        type="button"
-                        disabled={deleting !== null}
-                        onClick={() => deleteReport(report)}
-                      >
-                        {deleting === report.id
-                          ? t('common.loading')
-                          : t('profile.delete')}
-                      </button>
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ul>
+                          <button
+                            className="btn btn-primary"
+                            type="button"
+                            disabled={saving}
+                            onClick={() => saveEdit(report.id)}
+                          >
+                            {saving
+                              ? t('common.loading')
+                              : t('profile.save')}
+                          </button>
+
+                          <button
+                            className="btn btn-ghost"
+                            type="button"
+                            disabled={saving}
+                            onClick={() => setEditing(null)}
+                          >
+                            {t('common.cancel')}
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="report-actions">
+                          <button
+                            className="btn btn-ghost"
+                            type="button"
+                            disabled={deleting !== null}
+                            onClick={() => startEdit(report)}
+                          >
+                            {t('profile.edit')}
+                          </button>
+
+                          <button
+                            className="btn btn-ghost"
+                            type="button"
+                            disabled={deleting !== null}
+                            onClick={() => deleteReport(report)}
+                          >
+                            {deleting === report.id
+                              ? t('common.loading')
+                              : t('profile.delete')}
+                          </button>
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
           )}
         </>
       )}

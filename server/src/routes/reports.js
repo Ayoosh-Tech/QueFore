@@ -32,7 +32,11 @@ router.post('/', optionalAuth, reportLimiter, async (req, res, next) => {
       }
     }
 
-    const loc = await Location.findById(locationId).lean();
+    //const loc = await Location.findById(locationId).lean();
+    const loc = await Location.findOne({
+  _id: locationId,
+  isDeleted: { $ne: true }
+}).lean();
     if (!loc) return res.status(404).json({ error: 'Location not found.' });
 
     const isAnonymous = !req.user;
@@ -144,58 +148,58 @@ router.delete('/:id', requireAuth, reportLimiter, async (req, res, next) => {
 });
 
 
-router.delete('/:id', requireAuth, async (req, res, next) => {
-  try {
-    const { id } = req.params;
+//router.delete(/'/:id', requireAuth, async (req, res, next) => {
+  //try {
+    //const { id } = req.params;
 
-    if (!mongoose.isValidObjectId(id)) {
-      return res.status(400).json({
-        message: 'Invalid report ID.'
-      });
-    }
+    //if (!mongoose.isValidObjectId(id)) {
+      //return res.status(400).json({
+        //message: 'Invalid report ID.'
+      //});
+    //}
 
-    const report = await Report.findOne({
-      _id: id,
-      user: req.user.id,
-      isAnonymous: false,
-      isDemo: false
-    });
+    //const report = await Report.findOne({
+      //_id: id,
+      //user: req.user.id,
+      //isAnonymous: false,
+      //isDemo: false
+    //});
 
-    if (!report) {
-      return res.status(404).json({
-        message: 'Report not found or you are not allowed to delete it.'
-      });
-    }
+    //if (!report) {
+      //return res.status(404).json({
+        //message: 'Report not found or you are not allowed to delete it.'
+      //});
+    //}
 
-    const locationId = report.location;
+    //const locationId = report.location;
 
-    await report.deleteOne();
+    //await report.deleteOne();
 
-    const location = await Location.findById(locationId);
+    //const location = await Location.findById(locationId);
 
-    const recentReports = location
-      ? await Report.find({
-          location: locationId,
-          createdAt: {
-            $gte: new Date(Date.now() - FRESH_WINDOW_MIN * 60 * 1000)
-          },
-          isDemo: false
-        }).sort({ createdAt: -1 })
-      : [];
+    //const recentReports = location
+      //? await Report.find({
+      //]    location: locationId,
+        //  createdAt: {
+          //  $gte: new Date(Date.now() - FRESH_WINDOW_MIN * 60 * 1000)
+          //},
+          //isDemo: false
+        //}).sort({ createdAt: -1 })
+      //: [];
 
-    const summary = location
-      ? await evaluateLocation(location, recentReports)
-      : null;
+    //const summary = location
+      //? await evaluateLocation(location, recentReports)
+      //: null;
 
-    return res.json({
-      message: 'Report deleted successfully.',
-      reportId: id,
-      summary
-    });
-  } catch (error) {
-    next(error);
-  }
-});
+    //return res.json({
+      //message: 'Report deleted successfully.',
+      //reportId: id,
+      //summary
+    //});
+  //} catch (error) {
+    //next(error);
+  //}
+//});
 
 
 // GET /api/reports/mine  (contribution history for signed-in users)
