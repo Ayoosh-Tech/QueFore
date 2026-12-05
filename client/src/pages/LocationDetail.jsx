@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Navigation, Clock, Info, Trash2 } from 'lucide-react';
 import { useT } from '../i18n/LanguageContext.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 import { api, ApiError } from '../lib/api.js';
 import { cacheSet, cacheGet } from '../lib/idb.js';
 import { QueueStatus, ConfidenceBadge, AgeText, ConfidenceExplainer } from '../components/StatusBadges.jsx';
