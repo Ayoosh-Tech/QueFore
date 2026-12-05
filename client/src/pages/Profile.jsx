@@ -123,7 +123,8 @@ export default function Profile() {
 
   async function restoreLocation(location) {
     const confirmed = window.confirm(
-      `Restore "${location.name}"? It will become visible again.`
+      //`Restore "${location.name}"? It will become visible again.`
+        t('profile.restoreConfirm', { name: location.name })
     );
 
     if (!confirmed) return;
@@ -138,7 +139,8 @@ export default function Profile() {
         token
       });
 
-      setMessage(`${location.name} has been restored.`);
+      //setMessage(`${location.name} has been restored.`);
+      setMessage(t('profile.restoreSuccess'));
       await load();
     } catch (err) {
       setError(err.message || t('common.error'));
@@ -198,11 +200,11 @@ export default function Profile() {
       {status === 'ready' && (
         <>
           <section>
-            <h2>My Locations</h2>
+            <h2>{t('profile.myLocations')}</h2>
 
             {locations.length === 0 ? (
               <p className="muted">
-                You haven't added any locations yet.
+                {t('profile.noLocations')}
               </p>
             ) : (
               <ul className="recent-list">
@@ -217,8 +219,8 @@ export default function Profile() {
 
                     {location.isDeleted ? (
                       <div>
-                        <span className="small muted">
-                          Deleted
+                       // <span className="small muted">
+                         {t('profile.deletedLocation')}
                         </span>
 
                         <button
@@ -228,8 +230,8 @@ export default function Profile() {
                           onClick={() => restoreLocation(location)}
                         >
                           {restoring === location.id
-                            ? 'Restoring...'
-                            : 'Restore location'}
+                            ? t('profile.restoring')
+                            : t('profile.restore')}
                         </button>
                       </div>
                     ) : (
@@ -237,7 +239,7 @@ export default function Profile() {
                         to={`/locations/${location.id}`}
                         className="btn btn-ghost"
                       >
-                        View location
+                        {t('profile.view')}
                       </Link>
                     )}
                   </li>
