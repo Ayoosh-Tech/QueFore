@@ -140,7 +140,7 @@ export default function Profile() {
       });
 
       //setMessage(`${location.name} has been restored.`);
-      setMessage(t('profile.restoreSuccess'));
+      setMessage(t('profile.restored', { name: location.name }));
       await load();
     } catch (err) {
       setError(err.message || t('common.error'));
@@ -220,7 +220,7 @@ export default function Profile() {
                     {location.isDeleted ? (
                       <div>
                        // <span className="small muted">
-                         {t('profile.deletedLocation')}
+                         {t('profile.deletedLocations')}
                         </span>
 
                         <button
