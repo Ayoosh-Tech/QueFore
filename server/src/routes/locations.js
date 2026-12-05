@@ -48,18 +48,21 @@ router.post('/', requireAuth, async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
+
 // DELETE /api/locations/:id — only the owner can remove their location.
 router.delete('/:id', requireAuth, async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
-      return res.status(404).json({ error: 'Location not found.' });
+      return res.status(404).json({
+        error: 'Location not found.'
+      });
     }
 
     const location = await Location.findOne({
       _id: req.params.id,
       createdBy: req.user.id,
       isDemo: false,
-      isDeleted: false
+      isDeleted: { $ne: true }
     });
 
     if (!location) {
@@ -69,15 +72,20 @@ router.delete('/:id', requireAuth, async (req, res, next) => {
     }
 
     location.isDeleted = true;
+    location.deletedAt = new Date();
+    location.deletedBy = req.user.id;
+
     await location.save();
 
     res.json({
       message: 'Your location has been removed successfully.'
     });
+
   } catch (err) {
     next(err);
   }
 });
+
 
 // GET /api/locations?category=bank&q=sabon
 router.get('/', async (req, res, next) => {
