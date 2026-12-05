@@ -179,7 +179,10 @@
     "deleteLocation": "Remove my location",
     "deletingLocation": "Removing...",
     "locationDeleted": "Your location has been removed successfully.",
-    "deleteLocationConfirm": "Are you sure you want to remove this location? You can restore it later."
+    "deleteLocationConfirm": "Are you sure you want to remove this location? You can restore it later.",
+    "permanentDelete": "Permanently Delete",
+    "permanentDeleteConfirm": "Are you sure you want to permanently delete \"{{name}}\"? This action cannot be undone.",
+    "permanentlyDeleted": "\"{{name}}\" has been permanently deleted."
   },
   "common": {
     "loading": "Loading…",

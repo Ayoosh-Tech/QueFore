@@ -2,6 +2,7 @@ import { Router } from 'express';
 import mongoose from 'mongoose';
 import Location, { CATEGORY_LIST } from '../models/Location.js';
 import Report from '../models/Report.js';
+import User from '../models/User.js';
 import { evaluateLocation } from '../services/confidence.js';
 import { recommendAlternatives } from '../services/alternatives.js';
 import { escapeRegex, formatLocation, formatReport } from '../utils/helpers.js';
@@ -126,6 +127,87 @@ router.post('/:id/restore', requireAuth, async (req, res, next) => {
     next(err);
   }
 });
+
+
+
+ // DELETE /api/locations/:id/permanent
+ // Permanently delete an already removed location.
+router.delete('/:id/permanent', requireAuth, async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(404).json({
+        error: 'Location not found.'
+      });
+    }
+
+    const location = await Location.findOne({
+      _id: id,
+      createdBy: req.user.id,
+      isDemo: false,
+      isDeleted: true
+    });
+
+    if (!location) {
+      return res.status(404).json({
+        error: 'Deleted location not found or you cannot permanently delete it.'
+      });
+    }
+
+    // Find reports belonging to this location.
+    const reports = await Report.find({
+      location: location._id
+    }).select('user').lean();
+
+    // Count reports belonging to each registered user.
+    const counts = new Map();
+
+    for (const report of reports) {
+      if (report.user) {
+        const userId = String(report.user);
+        counts.set(userId, (counts.get(userId) || 0) + 1);
+      }
+    }
+
+    // Correct contribution counts before deleting reports.
+    for (const [userId, count] of counts) {
+      await User.updateOne(
+        { _id: userId },
+        [{
+          $set: {
+            contributionCount: {
+              $max: [
+                0,
+                {
+                  $subtract: [
+                    { $ifNull: ['$contributionCount', 0] },
+                    count
+                  ]
+                }
+              ]
+            }
+          }
+        }]
+      );
+    }
+
+    // Delete all reports linked to this location.
+    await Report.deleteMany({ location: location._id });
+
+    // Permanently delete the location.
+    await location.deleteOne();
+
+    return res.json({
+      message: 'Location permanently deleted.'
+    });
+
+  } catch (err) {
+    next(err);
+  }
+});
+
+
 
 // GET MY LOCATIONS — includes active and deleted locations
 router.get('/mine', requireAuth, async (req, res, next) => {

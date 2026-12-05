@@ -23,6 +23,7 @@ export default function Profile() {
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(null);
   const [restoring, setRestoring] = useState(null);
+  const [permanentlyDeleting, setPermanentlyDeleting] = useState(null);
 
   const load = useCallback(async () => {
     if (!token) return;
@@ -149,6 +150,37 @@ export default function Profile() {
     }
   }
 
+
+async function permanentlyDeleteLocation(location) {
+  const confirmed = window.confirm(
+    t('profile.permanentDeleteConfirm', { name: location.name })
+  );
+
+  if (!confirmed) return;
+
+  setPermanentlyDeleting(location.id);
+  setMessage('');
+  setError('');
+
+  try {
+    await api(`/locations/${location.id}/permanent`, {
+      method: 'DELETE',
+      token
+    });
+
+    setMessage(
+      t('profile.permanentlyDeleted', { name: location.name })
+    );
+
+    await load();
+  } catch (err) {
+    setError(err.message || t('common.error'));
+  } finally {
+    setPermanentlyDeleting(null);
+  }
+}
+
+
   if (!ready) {
     return (
       <div className="container section">
@@ -168,6 +200,7 @@ export default function Profile() {
     );
   }
 
+  
   return (
     <div className="container section">
       <h1>{t('profile.title')}</h1>
@@ -217,7 +250,7 @@ export default function Profile() {
                       </p>
                     </div>
 
-                    {location.isDeleted ? (
+                    {/* {location.isDeleted ? (
                       <div>
                         <span className="small muted">
                          {t('profile.deletedLocations')}
@@ -241,7 +274,50 @@ export default function Profile() {
                       >
                         {t('profile.view')}
                       </Link>
-                    )}
+                    )} */}
+
+
+{location.isDeleted ? (
+  <div className="report-actions">
+    <span className="small muted">
+      {t('profile.deletedLocations')}
+    </span>
+
+    <button
+      className="btn btn-primary"
+      type="button"
+      disabled={
+        restoring !== null || permanentlyDeleting !== null
+      }
+      onClick={() => restoreLocation(location)}
+    >
+      {restoring === location.id
+        ? t('profile.restoring')
+        : t('profile.restore')}
+    </button>
+
+    <button
+      className="btn btn-danger"
+      type="button"
+      disabled={
+        restoring !== null || permanentlyDeleting !== null
+      }
+      onClick={() => permanentlyDeleteLocation(location)}
+    >
+      {permanentlyDeleting === location.id
+        ? t('common.loading')
+        : t('profile.permanentDelete')}
+    </button>
+  </div>
+) : (
+  <Link
+    to={`/locations/${location.id}`}
+    className="btn btn-ghost"
+  >
+    {t('profile.view')}
+  </Link>
+)}
+
                   </li>
                 ))}
               </ul>

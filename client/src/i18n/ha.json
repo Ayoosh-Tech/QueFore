@@ -180,7 +180,10 @@
     "deleteLocation": "Cire wurina",
     "deletingLocation": "Ana cirewa...",
     "locationDeleted": "An cire wurinka cikin nasara.",
-    "deleteLocationConfirm": "Ka tabbata kana son cire wannan wurin? Za ka iya dawo da shi daga baya."
+    "deleteLocationConfirm": "Ka tabbata kana son cire wannan wurin? Za ka iya dawo da shi daga baya.",
+    "permanentDelete": "Goge Har Abada",
+    "permanentDeleteConfirm": "Ka tabbata kana son goge \"{{name}}\" har abada? Ba za a iya dawo da shi ba.",
+    "permanentlyDeleted": "An goge \"{{name}}\" har abada."
   },
   "common": {
     "loading": "Ana lodawa…",
