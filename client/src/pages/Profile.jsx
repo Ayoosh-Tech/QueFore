@@ -283,7 +283,7 @@ async function permanentlyDeleteLocation(location) {
       {t('profile.deletedLocations')}
     </span>*/}
 
-    <button
+  { /*  <button
       className="btn btn-primary"
       type="button"
       disabled={
@@ -307,8 +307,32 @@ async function permanentlyDeleteLocation(location) {
       {permanentlyDeleting === location.id
         ? t('common.loading')
         : t('profile.permanentDelete')}
-    </button>
-  </div>
+    </button> */}
+
+    <div className="location-actions">
+  <button
+    className="btn btn-primary"
+    type="button"
+    disabled={restoring !== null}
+    onClick={() => restoreLocation(location)}
+  >
+    {restoring === location.id
+      ? t('profile.restoring')
+      : t('profile.restore')}
+  </button>
+
+  <button
+    className="btn btn-danger"
+    type="button"
+    disabled={permanentlyDeleting !== null}
+    onClick={() => permanentlyDeleteLocation(location)}
+  >
+    {permanentlyDeleting === location.id
+      ? t('common.loading')
+      : t('profile.permanentDelete')}
+  </button>
+</div>
+  </div> 
 ) : (
   <Link
     to={`/locations/${location.id}`}
