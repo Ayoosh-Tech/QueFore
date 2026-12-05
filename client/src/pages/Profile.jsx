@@ -279,9 +279,9 @@ async function permanentlyDeleteLocation(location) {
 
 {location.isDeleted ? (
   <div className="report-actions">
-    <span className="small muted">
+{/*<span className="small muted">
       {t('profile.deletedLocations')}
-    </span>
+    </span>*/}
 
     <button
       className="btn btn-primary"
